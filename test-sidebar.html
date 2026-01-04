@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sidebar Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; }
+        .container { display: flex; height: 100vh; }
+        .map { flex: 1; background: #f0f0f0; margin-right: 384px; padding: 20px; }
+        .sidebar { 
+            position: fixed; 
+            right: 0; 
+            top: 0; 
+            width: 384px; 
+            height: 100vh; 
+            background: white; 
+            border-left: 4px solid #3b82f6; 
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .header { background: #3b82f6; color: white; padding: 16px; }
+        .station { padding: 12px; border-bottom: 1px solid #e5e7eb; cursor: pointer; }
+        .station:hover { background: #f9fafb; }
+        .aqi { font-weight: bold; font-size: 18px; }
+        .loading { text-align: center; padding: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="map">
+            <h1>Map Area - 108 Unique Real-Time Stations</h1>
+            <p>This is where the map would be. The sidebar should be visible on the right side with 108 unique stations.</p>
+            <button onclick="testAPI()">Test API</button>
+            <div id="status"></div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="header">
+                <h2>Air Quality Stations</h2>
+                <p id="station-count">Loading...</p>
+            </div>
+            <div id="stations" class="loading">Loading stations...</div>
+        </div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            try {
+                document.getElementById('status').innerHTML = '🔄 Loading...';
+                const response = await fetch('http://localhost:5000/api/v1/realtime/aqi');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('status').innerHTML = `✅ Loaded ${data.count} stations`;
+                    document.getElementById('station-count').innerHTML = `${data.count} stations monitored`;
+                    
+                    const stationsHTML = data.data.map(station => `
+                        <div class="station">
+                            <h3>${station.location_name}</h3>
+                            <div class="aqi" style="color: ${station.color}">AQI: ${station.aqi}</div>
+                            <p>PM2.5: ${station.pm25 || 'N/A'} | PM10: ${station.pm10 || 'N/A'}</p>
+                            <small>Source: ${station.source}</small>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('stations').innerHTML = stationsHTML;
+                } else {
+                    document.getElementById('status').innerHTML = `❌ Error: ${data.message}`;
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = `❌ Network Error: ${error.message}`;
+            }
+        }
+
+        // Auto-load on page load
+        window.onload = testAPI;
+    </script>
+</body>
+</html>

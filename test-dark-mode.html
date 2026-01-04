@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Mode Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            transition: all 0.3s ease;
+        }
+        .light-mode {
+            background: white;
+            color: black;
+        }
+        .dark-mode {
+            background: #1f2937;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+        }
+        .dark-mode .container {
+            border-color: #4b5563;
+            background: #374151;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #3b82f6;
+            color: white;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #f3f4f6;
+        }
+        .dark-mode .status {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="container">
+        <h1>🌙 Dark Mode Test for MapView</h1>
+        
+        <div class="status">
+            <p><strong>Current Mode:</strong> <span id="mode-status">Light Mode</span></p>
+            <p><strong>Frontend URL:</strong> <a href="http://localhost:5173/map" target="_blank">http://localhost:5173/map</a></p>
+            <p><strong>API Status:</strong> <span id="api-status">Checking...</span></p>
+        </div>
+
+        <button onclick="toggleDarkMode()">Toggle Dark Mode</button>
+        <button onclick="testAPI()">Test API</button>
+        <button onclick="openMapView()">Open MapView</button>
+
+        <div id="instructions">
+            <h2>🧪 Testing Instructions:</h2>
+            <ol>
+                <li><strong>Click "Open MapView"</strong> to open the map page</li>
+                <li><strong>Look for the moon/sun icon</strong> in the top-right header</li>
+                <li><strong>Click the theme toggle</strong> to switch between light/dark mode</li>
+                <li><strong>Check these elements change color:</strong>
+                    <ul>
+                        <li>✅ Header background (white → dark gray)</li>
+                        <li>✅ Sidebar background (white → dark gray)</li>
+                        <li>✅ Text colors (dark → light)</li>
+                        <li>✅ Map tiles (light → dark theme)</li>
+                        <li>✅ Legend and stats panels</li>
+                        <li>✅ Station list items</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        function toggleDarkMode() {
+            const body = document.body;
+            const isDark = body.classList.contains('dark-mode');
+            
+            if (isDark) {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                document.getElementById('mode-status').textContent = 'Light Mode';
+            } else {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                document.getElementById('mode-status').textContent = 'Dark Mode';
+            }
+        }
+
+        async function testAPI() {
+            try {
+                document.getElementById('api-status').textContent = 'Testing...';
+                const response = await fetch('http://localhost:5000/api/v1/realtime/aqi');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('api-status').innerHTML = `✅ API Working - ${data.count} stations`;
+                } else {
+                    document.getElementById('api-status').innerHTML = '❌ API Error';
+                }
+            } catch (error) {
+                document.getElementById('api-status').innerHTML = '❌ API Offline';
+            }
+        }
+
+        function openMapView() {
+            window.open('http://localhost:5173/map', '_blank');
+        }
+
+        // Auto-test API on load
+        window.onload = testAPI;
+    </script>
+</body>
+</html>

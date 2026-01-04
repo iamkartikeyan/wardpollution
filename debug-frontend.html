@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Frontend</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>🐛 Frontend Debug Helper</h1>
+    
+    <div class="status info">
+        <strong>Instructions:</strong>
+        <ol>
+            <li>Click "Open MapView" to open the map page</li>
+            <li>Open browser DevTools (F12)</li>
+            <li>Check the Console tab for error messages</li>
+            <li>Look for network requests in the Network tab</li>
+        </ol>
+    </div>
+
+    <div class="status" id="api-status">
+        <strong>API Status:</strong> <span id="api-result">Checking...</span>
+    </div>
+
+    <button onclick="testAPI()">Test API</button>
+    <button onclick="openMapView()">Open MapView</button>
+    <button onclick="openDevTools()">Instructions for DevTools</button>
+
+    <div id="debug-info"></div>
+
+    <script>
+        async function testAPI() {
+            const statusEl = document.getElementById('api-result');
+            statusEl.textContent = 'Testing...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/v1/realtime/aqi');
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusEl.innerHTML = `✅ API Working - ${data.count} stations available`;
+                    document.getElementById('api-status').className = 'status success';
+                } else {
+                    statusEl.innerHTML = '❌ API returned error';
+                    document.getElementById('api-status').className = 'status error';
+                }
+            } catch (error) {
+                statusEl.innerHTML = `❌ API Error: ${error.message}`;
+                document.getElementById('api-status').className = 'status error';
+            }
+        }
+
+        function openMapView() {
+            const mapWindow = window.open('http://localhost:5173/map', '_blank');
+            
+            // Add instructions
+            const debugInfo = document.getElementById('debug-info');
+            debugInfo.innerHTML = `
+                <div class="status info">
+                    <h3>🔍 Debug Steps:</h3>
+                    <ol>
+                        <li><strong>Map page opened</strong> - Check if it loads</li>
+                        <li><strong>Press F12</strong> to open DevTools</li>
+                        <li><strong>Go to Console tab</strong> - Look for these messages:
+                            <ul>
+                                <li>🔄 "Fetching real-time AQI data..."</li>
+                                <li>📡 "Response status: 200"</li>
+                                <li>📊 "AQI Response: {success: true, ...}"</li>
+                                <li>✅ "Setting realTimeData with X stations"</li>
+                                <li>🔍 "Sidebar rendering with X stations"</li>
+                            </ul>
+                        </li>
+                        <li><strong>Go to Network tab</strong> - Look for:
+                            <ul>
+                                <li>Request to "realtime/aqi"</li>
+                                <li>Status should be 200</li>
+                                <li>Response should have data</li>
+                            </ul>
+                        </li>
+                        <li><strong>Check the sidebar</strong> - Should show stations on the right</li>
+                    </ol>
+                </div>
+            `;
+        }
+
+        function openDevTools() {
+            alert(`
+🔧 How to Debug:
+
+1. Open the MapView page (http://localhost:5173/map)
+2. Press F12 to open DevTools
+3. Go to Console tab
+4. Refresh the page
+5. Look for these messages:
+   - 🔄 Fetching real-time AQI data...
+   - 📡 Response status: 200
+   - 📊 AQI Response: {...}
+   - ✅ Setting realTimeData with X stations
+   - 🔍 Sidebar rendering with X stations
+
+6. If you see errors, copy them and let me know!
+
+7. Also check Network tab for failed requests
+            `);
+        }
+
+        // Auto-test API
+        window.onload = testAPI;
+    </script>
+</body>
+</html>

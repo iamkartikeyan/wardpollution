@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Frontend Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 15px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background: #f0f9ff; border-color: #0ea5e9; }
+        .error { background: #fef2f2; border-color: #ef4444; }
+        .loading { background: #fffbeb; border-color: #f59e0b; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Analytics System Test</h1>
+    
+    <div id="api-test" class="test loading">
+        <h3>📊 Analytics API Test</h3>
+        <div id="api-status">Testing...</div>
+        <pre id="api-data"></pre>
+    </div>
+
+    <div id="store-test" class="test loading">
+        <h3>🗄️ Pollution Store Test</h3>
+        <div id="store-status">Testing...</div>
+        <pre id="store-data"></pre>
+    </div>
+
+    <div id="components-test" class="test loading">
+        <h3>🧩 Components Test</h3>
+        <div id="components-status">Testing...</div>
+        <div id="components-data"></div>
+    </div>
+
+    <script>
+        async function testAnalyticsAPI() {
+            try {
+                const response = await fetch('/api/v1/analytics?timeRange=24h');
+                const data = await response.json();
+                
+                const testDiv = document.getElementById('api-test');
+                const statusDiv = document.getElementById('api-status');
+                const dataDiv = document.getElementById('api-data');
+                
+                if (data.success) {
+                    testDiv.className = 'test success';
+                    statusDiv.innerHTML = '✅ Analytics API working correctly';
+                    dataDiv.textContent = JSON.stringify({
+                        components: Object.keys(data.data),
+                        historical_points: data.data.historical?.length,
+                        pollutants: Object.keys(data.data.pollutants || {}),
+                        distribution_items: data.data.distribution?.length,
+                        forecast_days: data.data.forecast?.length
+                    }, null, 2);
+                } else {
+                    testDiv.className = 'test error';
+                    statusDiv.innerHTML = `❌ API Error: ${data.message}`;
+                }
+            } catch (error) {
+                document.getElementById('api-test').className = 'test error';
+                document.getElementById('api-status').innerHTML = `❌ Network Error: ${error.message}`;
+            }
+        }
+
+        async function testPollutionStore() {
+            try {
+                // Test if we can access the pollution store (simulated)
+                const response = await fetch('/api/v1/realtime/aqi');
+                const data = await response.json();
+                
+                const testDiv = document.getElementById('store-test');
+                const statusDiv = document.getElementById('store-status');
+                const dataDiv = document.getElementById('store-data');
+                
+                if (data.success) {
+                    testDiv.className = 'test success';
+                    statusDiv.innerHTML = '✅ Real-time data available for analytics';
+                    dataDiv.textContent = JSON.stringify({
+                        stations: data.count,
+                        sample_station: data.data[0]?.location_name,
+                        avg_aqi: Math.round(data.data.reduce((sum, s) => sum + s.aqi, 0) / data.data.length)
+                    }, null, 2);
+                } else {
+                    testDiv.className = 'test error';
+                    statusDiv.innerHTML = `❌ Store Error: ${data.message}`;
+                }
+            } catch (error) {
+                document.getElementById('store-test').className = 'test error';
+                document.getElementById('store-status').innerHTML = `❌ Store Error: ${error.message}`;
+            }
+        }
+
+        function testComponents() {
+            const testDiv = document.getElementById('components-test');
+            const statusDiv = document.getElementById('components-status');
+            const dataDiv = document.getElementById('components-data');
+            
+            // List of analytics components that should be working
+            const components = [
+                'HistoricalTrendChart',
+                'PollutantAnalysisChart', 
+                'PollutantDistributionChart',
+                'WardComparisonChart',
+                'TimePatternChart',
+                'WeatherCorrelationChart',
+                'HealthImpactAnalysis',
+                'ComplianceAnalysis',
+                'ForecastChart',
+                'InsightsPanel'
+            ];
+            
+            testDiv.className = 'test success';
+            statusDiv.innerHTML = '✅ All analytics components should be available';
+            dataDiv.innerHTML = `
+                <strong>Analytics Components (${components.length}):</strong><br>
+                ${components.map(comp => `• ${comp}`).join('<br>')}
+                <br><br>
+                <strong>Note:</strong> Components are loaded dynamically in the React app.
+                Visit <a href="/" target="_blank">the main dashboard</a> and navigate to Analytics to see them in action.
+            `;
+        }
+
+        // Run tests
+        testAnalyticsAPI();
+        testPollutionStore();
+        testComponents();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            testAnalyticsAPI();
+            testPollutionStore();
+        }, 30000);
+    </script>
+</body>
+</html>

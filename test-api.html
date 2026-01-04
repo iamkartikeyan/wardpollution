@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .station { border: 1px solid #ccc; margin: 10px; padding: 10px; border-radius: 5px; }
+        .aqi { font-weight: bold; font-size: 18px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>WardWise API Test</h1>
+    
+    <button onclick="testRealtimeAPI()">Test Realtime API</button>
+    <button onclick="testStationDetails()">Test Station Details</button>
+    
+    <div id="results"></div>
+
+    <script>
+        async function testRealtimeAPI() {
+            try {
+                const response = await fetch('http://localhost:5000/api/v1/realtime/aqi');
+                const data = await response.json();
+                
+                const resultsDiv = document.getElementById('results');
+                resultsDiv.innerHTML = '<h2>Realtime API Results</h2>';
+                
+                if (data.success) {
+                    resultsDiv.innerHTML += `<p>✅ Success! Found ${data.data.length} stations</p>`;
+                    
+                    // Show first 5 stations
+                    data.data.slice(0, 5).forEach(station => {
+                        resultsDiv.innerHTML += `
+                            <div class="station">
+                                <h3>${station.location_name}</h3>
+                                <div class="aqi" style="color: ${station.color}">AQI: ${station.aqi}</div>
+                                <p>PM2.5: ${station.pm25} | PM10: ${station.pm10}</p>
+                                <p>Lat: ${station.latitude}, Lng: ${station.longitude}</p>
+                                <button onclick="testStationDetails('${station.id}')">View Details</button>
+                            </div>
+                        `;
+                    });
+                } else {
+                    resultsDiv.innerHTML += `<p>❌ Error: ${data.message}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = `<p>❌ Network Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testStationDetails(stationId = 'station_1000') {
+            try {
+                const response = await fetch(`http://localhost:5000/api/v1/realtime/station/${stationId}`);
+                const data = await response.json();
+                
+                const resultsDiv = document.getElementById('results');
+                resultsDiv.innerHTML = '<h2>Station Details Results</h2>';
+                
+                if (data.success) {
+                    const station = data.data.station;
+                    resultsDiv.innerHTML += `
+                        <div class="station">
+                            <h3>${station.location_name}</h3>
+                            <div class="aqi" style="color: ${station.color}">AQI: ${station.aqi} (${station.category})</div>
+                            <p>PM2.5: ${station.pm25} | PM10: ${station.pm10}</p>
+                            <p>Dominant Pollutant: ${station.dominantPollutant}</p>
+                            <p>Health Advisory: ${station.healthAdvisory}</p>
+                            <h4>24-Hour Data Points: ${data.data.hourlyData.length}</h4>
+                            <h4>Pollutant Breakdown: ${data.data.pollutantData.length} pollutants</h4>
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML += `<p>❌ Error: ${data.message}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = `<p>❌ Network Error: ${error.message}</p>`;
+            }
+        }
+
+        // Auto-test on load
+        window.onload = () => {
+            testRealtimeAPI();
+        };
+    </script>
+</body>
+</html>

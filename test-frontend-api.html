@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Frontend API Connection Test</h1>
+    
+    <button onclick="testDirectAPI()">Test Direct API</button>
+    <button onclick="testCORS()">Test CORS</button>
+    <button onclick="testFromFrontend()">Test From Frontend Context</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function addResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        async function testDirectAPI() {
+            addResult('🔄 Testing direct API connection...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/v1/realtime/aqi');
+                addResult(`📡 Response Status: ${response.status} ${response.statusText}`, response.ok ? 'success' : 'error');
+                
+                const data = await response.json();
+                addResult(`📊 Response Data: <pre>${JSON.stringify(data, null, 2)}</pre>`, 'success');
+                
+                if (data.success && data.data) {
+                    addResult(`✅ Found ${data.data.length} stations`, 'success');
+                    addResult(`📍 First station: ${data.data[0]?.location_name}`, 'success');
+                } else {
+                    addResult('❌ API response not successful', 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Fetch Error: ${error.message}`, 'error');
+                addResult(`🔍 Error Details: ${error.stack}`, 'error');
+            }
+        }
+
+        async function testCORS() {
+            addResult('🔄 Testing CORS headers...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/v1/realtime/aqi', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                addResult(`📡 CORS Response Status: ${response.status}`, response.ok ? 'success' : 'error');
+                
+                // Check CORS headers
+                const corsHeaders = {
+                    'Access-Control-Allow-Origin': response.headers.get('Access-Control-Allow-Origin'),
+                    'Access-Control-Allow-Methods': response.headers.get('Access-Control-Allow-Methods'),
+                    'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers'),
+                };
+                
+                addResult(`🔒 CORS Headers: <pre>${JSON.stringify(corsHeaders, null, 2)}</pre>`, 'info');
+                
+            } catch (error) {
+                addResult(`❌ CORS Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testFromFrontend() {
+            addResult('🔄 Testing from frontend context (simulating React)...', 'info');
+            
+            // Simulate the exact same fetch as in MapView
+            try {
+                console.log('🔄 Fetching real-time AQI data...');
+                const aqiResponse = await fetch('http://localhost:5000/api/v1/realtime/aqi');
+                console.log('📡 Response status:', aqiResponse.status);
+                
+                const aqiData = await aqiResponse.json();
+                console.log('📊 AQI Response:', aqiData);
+                
+                addResult(`📡 Frontend Test Status: ${aqiResponse.status}`, 'success');
+                
+                if (aqiData.success && aqiData.data) {
+                    console.log('✅ Setting realTimeData with', aqiData.data.length, 'stations');
+                    addResult(`✅ Frontend Test Success: ${aqiData.data.length} stations`, 'success');
+                    addResult(`📍 Sample stations: <pre>${JSON.stringify(aqiData.data.slice(0, 3).map(s => ({id: s.id, name: s.location_name, aqi: s.aqi})), null, 2)}</pre>`, 'success');
+                } else {
+                    console.error('❌ API response not successful:', aqiData);
+                    addResult('❌ Frontend Test Failed: API response not successful', 'error');
+                }
+            } catch (err) {
+                console.error('❌ Error fetching data:', err);
+                addResult(`❌ Frontend Test Error: ${err.message}`, 'error');
+            }
+        }
+
+        // Auto-run tests
+        window.onload = () => {
+            addResult('🚀 Starting API tests...', 'info');
+            setTimeout(testDirectAPI, 500);
+        };
+    </script>
+</body>
+</html>

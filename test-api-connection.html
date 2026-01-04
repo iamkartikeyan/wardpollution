@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AQI API Test</title>
+  <style>
+    body { font-family: Arial; max-width: 800px; margin: 50px auto; padding: 20px; }
+    .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    .loading { background: #cce5ff; color: #004085; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    pre { background: #f4f4f4; padding: 10px; overflow: auto; }
+    #result { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🗺️ AQI Map API Test</h1>
+  <p>Click the button below to test if the backend is working:</p>
+  <button onclick="testAPI()">🔄 Test API Connection</button>
+  
+  <div id="result"></div>
+
+  <script>
+    const BACKEND_URL = 'http://localhost:5000';
+    
+    async function testAPI() {
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = '<div class="loading">⏳ Testing API connection...</div>';
+      
+      try {
+        // Test 1: Health check
+        console.log('Testing health endpoint...');
+        const healthRes = await fetch(`${BACKEND_URL}/health`, { timeout: 5000 });
+        const healthData = await healthRes.json();
+        console.log('Health check:', healthData);
+        
+        // Test 2: Realtime AQI
+        console.log('Testing AQI endpoint...');
+        const aqiRes = await fetch(`${BACKEND_URL}/api/v1/realtime/aqi`, { timeout: 10000 });
+        const aqiData = await aqiRes.json();
+        console.log('AQI data:', aqiData);
+        
+        // Test 3: Test endpoint
+        console.log('Testing simple endpoint...');
+        const testRes = await fetch(`${BACKEND_URL}/api/v1/realtime/test`, { timeout: 5000 });
+        const testData = await testRes.json();
+        console.log('Test data:', testData);
+        
+        // Display results
+        let html = `
+          <div class="success">✅ Backend is ONLINE!</div>
+          <h3>Health Check:</h3>
+          <pre>${JSON.stringify(healthData, null, 2)}</pre>
+          <h3>Real-time AQI:</h3>
+          <pre>${JSON.stringify(aqiData, null, 2)}</pre>
+          <p><strong>Stations loaded:</strong> ${aqiData.count || 0}</p>
+        `;
+        
+        if (aqiData.data && aqiData.data.length > 0) {
+          html += '<h4>Sample Stations:</h4><ul>';
+          aqiData.data.slice(0, 5).forEach(station => {
+            html += `<li><strong>${station.location_name}</strong>: AQI ${station.aqi} (${station.category})</li>`;
+          });
+          html += '</ul>';
+        }
+        
+        resultDiv.innerHTML = html;
+        
+      } catch (err) {
+        console.error('Error:', err);
+        resultDiv.innerHTML = `
+          <div class="error">❌ Backend is OFFLINE or not accessible</div>
+          <p><strong>Error:</strong> ${err.message}</p>
+          <h3>Troubleshooting:</h3>
+          <ol>
+            <li>Make sure the backend server is running: <code>cd backend && npm start</code></li>
+            <li>Check if port 5000 is accessible</li>
+            <li>Restart both backend and frontend</li>
+          </ol>
+        `;
+      }
+    }
+    
+    // Auto-test on load
+    window.onload = testAPI;
+  </script>
+</body>
+</html>
+

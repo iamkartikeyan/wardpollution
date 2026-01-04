@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Analytics API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background: #f0f9ff; border-color: #0ea5e9; }
+        .error { background: #fef2f2; border-color: #ef4444; }
+        .data { background: #f8f9fa; padding: 10px; border-radius: 3px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>WardWise Analytics Test</h1>
+    
+    <div id="analytics-test" class="section">
+        <h3>Analytics API Test</h3>
+        <div id="analytics-status">Loading...</div>
+        <div id="analytics-data"></div>
+    </div>
+
+    <div id="stations-test" class="section">
+        <h3>Stations Status</h3>
+        <div id="stations-status">Loading...</div>
+        <div id="stations-data"></div>
+    </div>
+
+    <script>
+        async function testAnalytics() {
+            try {
+                const response = await fetch('/api/v1/analytics?timeRange=24h');
+                const data = await response.json();
+                
+                const statusDiv = document.getElementById('analytics-status');
+                const dataDiv = document.getElementById('analytics-data');
+                
+                if (data.success) {
+                    statusDiv.innerHTML = '✅ Analytics API working correctly';
+                    statusDiv.parentElement.className = 'section success';
+                    
+                    dataDiv.innerHTML = `
+                        <div class="data">
+                            <strong>Data Components:</strong><br>
+                            • Historical: ${data.data.historical?.length || 0} data points<br>
+                            • Pollutants: ${Object.keys(data.data.pollutants || {}).length} pollutants<br>
+                            • Distribution: ${data.data.distribution?.length || 0} categories<br>
+                            • Time Patterns: ${data.data.timePatterns?.length || 0} patterns<br>
+                            • Weather Correlation: ${data.data.weatherCorrelation?.length || 0} data points<br>
+                            • Health Impact: ${data.data.healthImpact?.riskGroups?.length || 0} risk groups<br>
+                            • Compliance: ${data.data.compliance?.pollutants?.length || 0} compliance checks<br>
+                            • Forecast: ${data.data.forecast?.length || 0} forecast days
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML = `❌ Analytics API Error: ${data.message}`;
+                    statusDiv.parentElement.className = 'section error';
+                }
+            } catch (error) {
+                document.getElementById('analytics-status').innerHTML = `❌ Network Error: ${error.message}`;
+                document.getElementById('analytics-test').className = 'section error';
+            }
+        }
+
+        async function testStations() {
+            try {
+                const response = await fetch('/api/v1/realtime/aqi');
+                const data = await response.json();
+                
+                const statusDiv = document.getElementById('stations-status');
+                const dataDiv = document.getElementById('stations-data');
+                
+                if (data.success) {
+                    const stations = data.data;
+                    const uniqueNames = [...new Set(stations.map(s => s.location_name))];
+                    const duplicates = stations.length - uniqueNames.length;
+                    
+                    statusDiv.innerHTML = '✅ Stations API working correctly';
+                    statusDiv.parentElement.className = 'section success';
+                    
+                    dataDiv.innerHTML = `
+                        <div class="data">
+                            <strong>Station Statistics:</strong><br>
+                            • Total Stations: ${stations.length}<br>
+                            • Unique Names: ${uniqueNames.length}<br>
+                            • Duplicates: ${duplicates}<br>
+                            • Average AQI: ${Math.round(stations.reduce((sum, s) => sum + s.aqi, 0) / stations.length)}<br>
+                            • Max AQI: ${Math.max(...stations.map(s => s.aqi))}<br>
+                            • Min AQI: ${Math.min(...stations.map(s => s.aqi))}
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML = `❌ Stations API Error: ${data.message}`;
+                    statusDiv.parentElement.className = 'section error';
+                }
+            } catch (error) {
+                document.getElementById('stations-status').innerHTML = `❌ Network Error: ${error.message}`;
+                document.getElementById('stations-test').className = 'section error';
+            }
+        }
+        
+        // Run tests
+        testAnalytics();
+        testStations();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            testAnalytics();
+            testStations();
+        }, 30000);
+    </script>
+</body>
+</html>

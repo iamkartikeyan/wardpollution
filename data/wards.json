@@ -1,0 +1,6 @@
+
+[
+  {"ward":"Ward 1","lat":28.7041,"lon":77.1025,"aqi":0,"pm25":0,"source":{"traffic":40,"construction":30,"industry":20,"burning":10}},
+  {"ward":"Ward 2","lat":28.7048,"lon":77.12,"aqi":0,"pm25":0,"source":{"traffic":25,"construction":20,"industry":10,"burning":5}},
+  {"ward":"Ward 3","lat":28.69,"lon":77.12,"aqi":0,"pm25":0,"source":{"traffic":50,"construction":20,"industry":20,"burning":10}}
+]

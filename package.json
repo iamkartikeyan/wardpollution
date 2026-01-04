@@ -1,0 +1,51 @@
+{
+  "name": "wardwise-pollution-dashboard",
+  "version": "1.0.0",
+  "description": "Real-time Air Quality Monitoring & Analytics Platform for Delhi NCR",
+  "main": "real-api-server.js",
+  "scripts": {
+    "start": "node real-api-server.js",
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\" \"npm run dev:api\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:api": "node real-api-server.js",
+    "build": "cd frontend && npm run build",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "pollution",
+    "air-quality",
+    "monitoring",
+    "dashboard",
+    "analytics",
+    "react",
+    "nodejs",
+    "hackathon",
+    "delhi-ncr",
+    "waqi-api"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/wardwise-pollution-dashboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/wardwise-pollution-dashboard/issues"
+  },
+  "homepage": "https://github.com/yourusername/wardwise-pollution-dashboard#readme",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "nodemon": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+}

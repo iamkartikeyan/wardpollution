@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Alerts API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .alert { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .critical { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .high { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+        .medium { background: #fff7ed; border: 1px solid #fed7aa; color: #ea580c; }
+        .low { background: #fefce8; border: 1px solid #fde68a; color: #a16207; }
+        .loading { color: #666; }
+        .error { color: #dc2626; }
+    </style>
+</head>
+<body>
+    <h1>WardWise Alerts Test</h1>
+    <div id="status" class="loading">Loading alerts...</div>
+    <div id="alerts"></div>
+
+    <script>
+        async function fetchAlerts() {
+            try {
+                const response = await fetch('/api/v1/alerts?active=true');
+                const data = await response.json();
+                
+                const statusDiv = document.getElementById('status');
+                const alertsDiv = document.getElementById('alerts');
+                
+                if (data.success) {
+                    statusDiv.innerHTML = `✅ Found ${data.count} active alerts`;
+                    statusDiv.className = '';
+                    
+                    if (data.data.alerts.length > 0) {
+                        alertsDiv.innerHTML = data.data.alerts.slice(0, 10).map(alert => `
+                            <div class="alert ${alert.severity}">
+                                <strong>${alert.severity.toUpperCase()}</strong> - ${alert.message}
+                                <br><small>📍 ${alert.ward_name} | 🕒 ${new Date(alert.created_at).toLocaleString()}</small>
+                            </div>
+                        `).join('');
+                    } else {
+                        alertsDiv.innerHTML = '<p>No active alerts found.</p>';
+                    }
+                } else {
+                    statusDiv.innerHTML = `❌ Error: ${data.message}`;
+                    statusDiv.className = 'error';
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = `❌ Network Error: ${error.message}`;
+                document.getElementById('status').className = 'error';
+            }
+        }
+        
+        // Fetch alerts on page load
+        fetchAlerts();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(fetchAlerts, 30000);
+    </script>
+</body>
+</html>

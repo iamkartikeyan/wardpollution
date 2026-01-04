@@ -1,0 +1,21 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WardWise Pollution Dashboard</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+    <h2>WardWise Pollution Action Dashboard</h2>
+    <div id="map"></div>
+    <div id="panel">
+        <h3 id="ward">Select a ward</h3>
+        <p>AQI: <span id="aqi"></span></p>
+        <canvas id="chart"></canvas>
+    </div>
+    <script src="/static/script.js"></script>
+</body>
+</html>
